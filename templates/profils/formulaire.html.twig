@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profil – Affinity{% endblock %}
+{% block body %}
+<section class="profil-form-section">
+    <div class="container">
+        <div class="profil-form-card">
+            <div class="profil-form-heading">
+                <span class="section-label"><span class="dot"></span> Mon profil</span>
+                <h1 class="section-title">{{ titre }}</h1>
+                <p>Présentez-vous pour faire de belles rencontres sur Affinity.</p>
+            </div>
+
+            {% if erreurs|length > 0 %}
+                <div class="profil-form-errors" role="alert">
+                    {% for erreur in erreurs %}<p>{{ erreur }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            <form class="profil-form" method="post" action="{{ path(action, parametres) }}" enctype="multipart/form-data">
+                <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+
+                <div class="profil-form-field">
+                    <label for="profil-pseudo">Pseudo</label>
+                    <input id="profil-pseudo" name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}" placeholder="Votre pseudo">
+                </div>
+
+                <fieldset class="profil-form-field">
+                    <legend>Civilité</legend>
+                    <div class="civilite-options">
+                        <label class="civilite-option">
+                            <input type="radio" name="civilite" value="monsieur" required {% if valeurs.civilite|default('') == 'monsieur' %}checked{% endif %}>
+                            <span>M.</span>
+                        </label>
+                        <label class="civilite-option">
+                            <input type="radio" name="civilite" value="madame" required {% if valeurs.civilite|default('') == 'madame' %}checked{% endif %}>
+                            <span>Mme</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="profil-form-field">
+                    <label for="profil-email">Adresse email</label>
+                    <input id="profil-email" type="email" name="email" maxlength="180" required value="{{ valeurs.email|default('') }}" placeholder="exemple@email.com">
+                </div>
+
+                <div class="profil-form-field">
+                    <label for="profil-naissance">Date de naissance</label>
+                    <input id="profil-naissance" type="date" name="date_naissance" required value="{{ valeurs.date_naissance|default('') }}">
+                </div>
+
+                <div class="profil-form-field">
+                    <label for="profil-ville">Ville</label>
+                    <input id="profil-ville" name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}" placeholder="Votre ville">
+                </div>
+
+                <div class="profil-form-field profil-form-full">
+                    <label for="profil-description">Présentation</label>
+                    <textarea id="profil-description" name="description" required placeholder="Parlez-nous de vous, de vos passions et de vos attentes">{{ valeurs.description|default('') }}</textarea>
+                </div>
+
+                <div class="profil-form-field profil-form-full">
+                    <label for="profil-photo">Photo <span>(JPEG, PNG ou WebP, 2 Mo maximum)</span></label>
+                    <input id="profil-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <div class="profil-form-actions profil-form-full">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a href="{{ path('explorer') }}" class="btn btn-secondary">Retour à la liste</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

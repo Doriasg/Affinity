@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<!--
+
+    Tooplate 2169 Hustle Bee
+
+    https://www.tooplate.com/view/2169-hustle-bee
+
+    Free HTML CSS Template
+
+-->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Affinity — Découvrez des profils compatibles et créez de vraies connexions.">
+  <meta name="author" content="Affinity">
+  <meta name="theme-color" content="#FFBA08">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐝</text></svg>">
+  <title>{% block title %}Affinity — De vraies rencontres{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+   {% block stylesheets %}
+   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+   {% endblock %}
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="{{ path('home') }}" class="nav-logo"><span class="bee-icon">🐝</span> Affinity</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ path('home') }}">Accueil</a></li>
+        <li><a href=" {% if app.user %} {{ path('explorer') }} {% else %} {{ path('app_login') }} {% endif %}">Explorer</a></li>
+        <li><a href="#projects">Messages</a></li>
+        <li><a href="#experience">Matchs</a></li>
+        {% if app.user %}
+        <li><a href="{{ path('mon_profil') }}">Profil</a></li>
+          <li><a href="{{ path('app_logout') }}" class="nav-cta">Se déconnecter</a></li>
+        {% else %}
+          <li><a href="{{ path('app_login') }}" class="nav-cta">Se connecter</a></li>
+        {% endif %}
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span></button>
+    </div>
+  </nav>
+  {% block body %}{% endblock %}
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-socials">
+        <a href="#" aria-label="Twitter"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="#" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg></a>
+        <a href="#" aria-label="Dribbble"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.375 0 0 5.375 0 12s5.375 12 12 12 12-5.375 12-12S18.625 0 12 0zm7.938 5.563a10.18 10.18 0 012.25 6.375c-.328-.063-3.625-.734-6.938-.313-.063-.156-.125-.281-.188-.438-.187-.437-.375-.875-.593-1.312 3.688-1.5 5.344-3.656 5.469-3.813z"/></svg></a>
+        <a href="#" aria-label="LinkedIn">in</a>
+      </div>
+      <p class="footer-text">Conçu avec <span>♥</span> par Affinity · © 2026 · Modèle : <a href="https://www.tooplate.com" target="_blank" rel="noopener" style="color: var(--honey); text-decoration: none;">Tooplate</a></p>
+    </div>
+  </footer>
+    {% block javascripts %}
+    <script src="{{ asset('js/tooplate-2169-hustle-bee.js') }}" defer></script>
+    {% endblock %}
+<script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

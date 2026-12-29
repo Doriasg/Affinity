@@ -1,0 +1,44 @@
+{% extends 'security/layout.html.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block body %}
+    {% for flash_error in app.flashes('verify_email_error') %}
+        <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+    {% endfor %}
+
+    <div class="container">
+        {{ form_errors(registrationForm) }}
+
+        {{ form_start(registrationForm, { attr: { class: 'login form' } }) }}
+        <span class="login__icon">Affinity</span>
+        <h1 class="login__title">Créer un compte</h1>
+
+        {{ form_row(registrationForm.email, {
+            label: 'Adresse email',
+            row_attr: { class: 'login__row' },
+            label_attr: { class: 'login__label' },
+            attr: { class: 'login__input', placeholder: 'exemple@email.com' }
+        }) }}
+        {{ form_row(registrationForm.plainPassword, {
+            label: 'Mot de passe',
+            row_attr: { class: 'login__row' },
+            label_attr: { class: 'login__label' },
+            attr: { class: 'login__input', placeholder: '**********' }
+        }) }}
+        {{ form_row(registrationForm.agreeTerms, {
+            label: 'J’accepte les conditions d’utilisation',
+            row_attr: { class: 'login__row' },
+            label_attr: { class: 'login__label' },
+            attr: { class: 'login__input' }
+        }) }}
+
+        <div class="login__row">
+            <button type="submit" class="login__button">Créer mon compte</button>
+        </div>
+        <div class="login__row">
+            <a class="login__link" href="{{ path('app_login') }}">Vous avez déjà un compte ? Se connecter</a>
+        </div>
+        {{ form_end(registrationForm) }}
+    </div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profil – Affinités{% endblock %}
+
+{% block body %}
+    <h1>{{ profil.pseudo }}</h1>
+
+      <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-photo-wrap reveal">
+          <div class="about-photo">
+            {% if profil.photo %}
+              <img src="{{ asset('uploads/' ~ profil.photo) }}" alt="Photo de {{ profil.pseudo }}">
+            {% else %}
+              <img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">
+            {% endif %}
+          </div>
+          <div class="about-photo-decor"></div>
+          <div class="about-photo-sticker"><ion-icon name="create-sharp"></ion-icon></div>
+        </div>
+        <div class="about-text reveal reveal-delay-1">
+         <a href="{{ path('profil_modifier', {'id': profil.id}) }}"><span class="section-label"><span class="dot"></span>Modifier</span></a> 
+          <h2 class="section-title">{{ profil.pseudo }}</h2>
+            <p>Date de naissance: {{ profil.dateNaissance|date('d/m/Y') }}</p>
+    <p>Ville: {{ profil.ville }}</p>
+    <p>Présentation: {{ profil.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+{% endblock %}

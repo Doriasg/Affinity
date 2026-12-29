@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Affinity — De vraies rencontres{% endblock %}
+
+{% block body %}
+    
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="hero-blob hero-blob-1"></div>
+      <div class="hero-blob hero-blob-2"></div>
+      <div class="hero-blob hero-blob-3"></div>
+      <div class="hero-honeycomb"></div>
+    </div>
+    <div class="container hero-content">
+      <div class="hero-text">
+        <div class="hero-badge"><span class="status-dot"></span> Retrouvez votre prochaine belle rencontre</div>
+        <h1 class="hero-name">Tout<br><span class="highlight">commence ici</span></h1>
+        <p class="hero-tagline">Découvrez des profils compatibles, échangez naturellement et créez une vraie connexion avec une personne qui partage vos envies.</p>
+        <div class="hero-actions">
+          <a href="#about" class="btn btn-primary">Découvrir Affinity</a>
+          {% if not app.user %}
+            <a href="#contact" class="btn btn-secondary">Créer mon profil</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-img-card">
+          <img src="images/hero1.jpg" alt="Rencontre chaleureuse">
+        </div>
+        <div class="hero-img-card">
+          <img src="images/hero2.jpg" alt="Deux personnes échangeant">
+        </div>
+        <div class="hero-img-card">
+          <img src="images/hero3.jpg" alt="Application de rencontre">
+        </div>
+        <span class="hero-floating-bee">🐝</span>
+        <span class="hero-visual-sticker">Des milliers de rencontres possibles 💛</span>
+      </div>
+    </div>
+    <div class="scroll-hint">défiler<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-photo-wrap reveal">
+          <div class="about-photo"><img src="images/about_img.jpg" alt="Portrait d'un membre Affinity"></div>
+          <div class="about-photo-decor"></div>
+          <div class="about-photo-sticker">✌️ Faisons connaissance !</div>
+        </div>
+        <div class="about-text reveal reveal-delay-1">
+          <span class="section-label"><span class="dot"></span> À propos d'Affinity</span>
+          <h2 class="section-title">Des rencontres sincères,<br>à votre rythme.</h2>
+          <p>Affinity vous aide à rencontrer des personnes compatibles avec vos valeurs, vos passions et vos projets de vie. Notre approche met l'accent sur des échanges respectueux et une connexion authentique.</p>
+          <p>Que vous recherchiez une relation durable ou simplement une belle rencontre, prenez le temps de découvrir chacun et choisissez les personnes avec qui vous souhaitez échanger.</p>
+          <div class="about-stats">
+            <div class="stat-item"><span class="stat-number">50+</span><span class="stat-label">Rencontres par jour</span></div>
+            <div class="stat-item"><span class="stat-number">4</span><span class="stat-label">Intérêts en commun</span></div>
+            <div class="stat-item"><span class="stat-number">35+</span><span class="stat-label">Profils compatibles</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- EDUCATION — VISUAL CARDS -->
+  <section class="education" id="education">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label"><span class="dot"></span> Notre communauté</span>
+        <h2 class="section-title">Votre histoire commence<br>avec une conversation.</h2>
+        <p class="section-desc">Des personnes partageant vos centres d'intérêt sont peut-être déjà à quelques messages de vous.</p>
+      </div>
+     
+      <div class="edu-cards">
+         {% for profil in profils %}
+        <div class="edu-card reveal">
+          <div class="edu-card-img">
+            {% if profil.photo %}
+              <img src="{{ asset('uploads/' ~ profil.photo) }}" alt="Photo de {{ profil.pseudo }}">
+            {% else %}
+              <img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">
+            {% endif %}
+              <a class="profil-view-link" href="{{ path('profil', {'id': profil.id}) }}" aria-label="Voir le profil de {{ profil.pseudo }}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </a>
+              <span class="profil-heart" aria-label="Favori">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"></path>
+                </svg>
+              </span>
+          </div>
+          <div class="edu-card-body">
+          
+            <h3 class="edu-card-title">{{ profil.pseudo }}</h3>
+            <p class="edu-card-place">{{ profil.ville }}</p>
+            <p class="edu-card-desc">{{ profil.description }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+ 
+{% endblock %}

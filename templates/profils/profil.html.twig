@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profil – Affinités{% endblock %}
+
+{% block body %}
+
+      <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-photo-wrap reveal">
+          <div class="about-photo">{% if profil.photo %}<img src="{{ asset('uploads/' ~ profil.photo) }}" alt="Photo de {{ profil.pseudo }}">{% else %}<img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">{% endif %}</div>
+          <div class="about-photo-decor"></div>
+          <div class="about-photo-sticker"> Faisons connaissance !</div>
+        </div>
+        <div class="about-text reveal reveal-delay-1">
+          <span class="section-label"><span class="dot"></span>Profil</span>
+          <h2 class="section-title">{{ profil.pseudo }}</h2>
+            <p>{{ profil.description }}</p>
+          <div class="about-stats">
+            <div class="stat-item"><span class="stat-number">50+</span><span class="stat-label">Rencontres par jour</span></div>
+            <div class="stat-item"><span class="stat-number">4</span><span class="stat-label">Intérêts en commun</span></div>
+            <div class="stat-item"><span class="stat-number">35+</span><span class="stat-label">Profils compatibles</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+{% endblock %}
