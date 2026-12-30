@@ -1,1 +1,25 @@
-{% extends "base.html.twig" %}  
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block body %}
+<section class="profil-form-section">
+    <div class="container">
+        <h1 class="section-title">Statistiques</h1>
+        <p>Profils actifs : <strong>{{ profils_actifs }}</strong></p>
+        <p>Total de cœurs : <strong>{{ total_coeurs }}</strong></p>
+        <h2>Profils actifs par ville</h2>
+        <ul>
+            {% for ligne in profils_par_ville %}
+                <li>{{ ligne.ville|default('Ville non renseignée') }} : {{ ligne.nombre }}</li>
+            {% endfor %}
+        </ul>
+        <h2>Profils ayant reçu le plus de cœurs</h2>
+        <ol>
+            {% for ligne in les_plus_aimes %}
+                <li>{{ ligne.pseudo }} : {{ ligne.nombre }}</li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+{% endblock %}

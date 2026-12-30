@@ -11,7 +11,9 @@
         <h2 class="section-title">Découvrez les profils de la communauté.</h2>
         <p class="section-desc">Explorez les personnes qui pourraient correspondre à vos envies et trouvez une prochaine belle rencontre.</p>
         <form method="get" action="{{ path('explorer') }}" class="profil-search">
-          <input type="search" name="recherche" value="{{ recherche|default('') }}" placeholder="Entrez un nom" aria-label="Rechercher un profil par nom">
+          <input type="search" name="ville" value="{{ ville|default('') }}" placeholder="Filtrer par ville" aria-label="Filtrer par ville">
+          <input type="number" name="age_min" value="{{ ageMin|default('') }}" min="18" placeholder="Âge minimum" aria-label="Âge minimum">
+          <input type="number" name="age_max" value="{{ ageMax|default('') }}" min="18" placeholder="Âge maximum" aria-label="Âge maximum">
           <button type="submit" aria-label="Rechercher">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
@@ -19,6 +21,9 @@
             </svg>
           </button>
         </form>
+        {% if erreurAge %}
+          <p class="login__error" role="alert">L’âge minimum ne peut pas dépasser l’âge maximum.</p>
+        {% endif %}
       </div>
       <div class="exp-grid">
         {% for profil in profils %}

@@ -25,6 +25,19 @@ class ProfilRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function compterParVille(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->select('p.ville AS ville, COUNT(p.id) AS nombre')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->groupBy('p.ville')
+            ->orderBy('nombre', 'DESC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
     /** @return Profil[] */
 public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
 {
@@ -32,21 +45,28 @@ public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageM
  $qb = $this->createQueryBuilder('p')
  ->andWhere('p.actif = :actif')
  ->setParameter('actif', true)
- ->andWhere('p.id NOT IN (:exclus)')
- ->setParameter('exclus', $exclus)
- ->orderBy('p.dateInscription', 'DESC');
+ ->orderBy('p.date_inscription', 'DESC');
+ if ($exclus !== []) {
+     $qb->andWhere('p.id NOT IN (:exclus)')
+         ->setParameter('exclus', $exclus);
+ }
  if ($ville !== '') {
- // Même filtre que dans rechercher()
+     $qb->andWhere('LOWER(p.ville) LIKE LOWER(:ville)')
+         ->setParameter('ville', '%' . $ville . '%');
  }
  if ($ageMin !== null) {
  // âge >= ageMin <=> né au plus tard il y a ageMin ans
- $qb->andWhere('p.dateNaissance <= :neAvant')
+ $qb->andWhere('p.date_naissance <= :neAvant')
  ->setParameter('neAvant', $aujourdhui->modify("-{$ageMin} years"),
  Types::DATE_IMMUTABLE);
  }
  if ($ageMax !== null) {
- // À compléter : âge <= ageMax
- // <=> né strictement après (aujourd'hui - (ageMax + 1) ans)
+     $qb->andWhere('p.date_naissance > :neApres')
+         ->setParameter(
+             'neApres',
+             $aujourdhui->modify("-" . ($ageMax + 1) . " years"),
+             Types::DATE_IMMUTABLE
+         );
  }
  return $qb->getQuery()->getResult();
 }

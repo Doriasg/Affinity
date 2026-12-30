@@ -269,6 +269,27 @@ button { cursor: pointer; border: none; font-family: inherit; }
   color: var(--dark);
   background: var(--honey-glow);
 }
+.nav-profile {
+  display: inline-block;
+  padding: 8px 16px;
+  color: var(--dark);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.flash-message {
+  position: relative;
+  z-index: 100;
+  margin: 90px auto 0;
+  max-width: 1120px;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-align: center;
+}
+.flash-success { color: #14532d; background: #dcfce7; }
+.flash-warning { color: #92400e; background: #fef3c7; }
+.flash-error { color: #991b1b; background: #fee2e2; }
 .nav-cta { background: var(--honey) !important; color: var(--dark) !important; font-weight: 700 !important; padding: 8px 20px !important; }
 .nav-cta:hover { background: var(--amber) !important; transform: scale(1.08) !important; }
 .section-actions {

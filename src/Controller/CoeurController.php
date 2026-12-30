@@ -54,9 +54,7 @@ final class CoeurController extends AbstractController
         ]);
 
         if ($coeurExistant) {
-            $entityManager->remove($coeurExistant);
-            $entityManager->flush();
-            $this->addFlash('success', 'Votre cœur pour ' . $profilDestinataire->getPseudo() . ' a été annulé.');
+            $this->addFlash('warning', 'Ce cœur a déjà été envoyé à ' . $profilDestinataire->getPseudo() . '.');
 
             return $this->redirectToRoute('explorer');
         }
@@ -80,7 +78,40 @@ final class CoeurController extends AbstractController
         return $this->redirectToRoute('explorer');
     }
 
-#[Route('/mes_Coeurs', name: 'coeur_mes_coeurs', methods: ['GET'])]
+    #[Route('/profils/coeurs/{id<\d+>}/retirer', name: 'coeur_retirer', methods: ['POST'])]
+    public function retirer(
+        Request $request,
+        int $id,
+        CoeurRepository $coeurRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $user = $this->getUser();
+        if (!$user) {
+            throw $this->createAccessDeniedException('Vous devez être connecté.');
+        }
+
+        if (!$this->isCsrfTokenValid('coeur_retirer_' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $coeur = $coeurRepository->find($id);
+        if (!$coeur) {
+            throw $this->createNotFoundException('Cœur introuvable.');
+        }
+
+        $profil = $user->getProfil();
+        if ($profil === null || $coeur->getEmetteur() !== $profil) {
+            throw $this->createAccessDeniedException('Vous ne pouvez pas retirer ce cœur.');
+        }
+
+        $entityManager->remove($coeur);
+        $entityManager->flush();
+        $this->addFlash('success', 'Le cœur a été retiré.');
+
+        return $this->redirectToRoute('coeur_mes_coeurs');
+    }
+
+    #[Route('/mes_Coeurs', name: 'coeur_mes_coeurs', methods: ['GET'])]
     public function mesCoeurs(CoeurRepository $coeurRepository): Response
     {
         if (!$this->getUser()) {
@@ -88,8 +119,8 @@ final class CoeurController extends AbstractController
         }
 
         $profil = $this->getUser()->getProfil();
-        if ($profil === null) {
-            throw $this->createAccessDeniedException('Complétez votre profil pour voir vos cœurs.');
+        if ($profil === null || $profil->getPseudo() === null) {
+            return $this->redirectToRoute('profil_choisir');
         }
 
         $coeursEnv = $coeurRepository->findBy(['emetteur' => $profil], ['dateEnvoi' => 'DESC']);

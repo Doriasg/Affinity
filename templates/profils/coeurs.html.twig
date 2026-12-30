@@ -68,7 +68,11 @@
               <span class="project-stack-pill">{{coeur.destinataire.age}} ans</span>
 
             </div>
-            <a href="#" class="project-link">Voir son profil <span class="project-link-arrow">→</span></a>
+            <a href="{{ path('profil', {id: coeur.destinataire.id}) }}" class="project-link">Voir son profil <span class="project-link-arrow">→</span></a>
+            <form method="post" action="{{ path('coeur_retirer', {id: coeur.id}) }}">
+              <input type="hidden" name="_token" value="{{ csrf_token('coeur_retirer_' ~ coeur.id) }}">
+              <button type="submit" class="project-link">Retirer le cœur</button>
+            </form>
           </div>
         </div>
 {% endfor %}

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisir un profil{% endblock %}
+
+{% block body %}
+<section class="profil-form-section">
+  <div class="container">
+    <h1 class="section-title">Choisissez votre profil</h1>
+    {% for profil in profils %}
+      <form method="post" action="{{ path('profil_choisir') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('profil_choisir') }}">
+        <input type="hidden" name="profil_id" value="{{ profil.id }}">
+        <button type="submit" class="nav-cta">{{ profil.pseudo }}</button>
+      </form>
+    {% else %}
+      <p>Aucun profil disponible.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

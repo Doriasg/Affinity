@@ -25,18 +25,64 @@ class ProfilController extends AbstractController
     #[Route('/explorer', name: 'explorer', methods: ['GET'])]
     public function index(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
-        $recherche = trim((string) $request->query->get('recherche', ''));
+        $ville = trim((string) $request->query->get('ville', ''));
         $coeursEnvoyes = [];
         $profilUtilisateur = $this->getUser()?->getProfil();
+        $ageMin = $request->query->get('age_min');
+        $ageMax = $request->query->get('age_max');
+        $ageMin = $ageMin === null || $ageMin === '' ? null : filter_var($ageMin, FILTER_VALIDATE_INT);
+        $ageMax = $ageMax === null || $ageMax === '' ? null : filter_var($ageMax, FILTER_VALIDATE_INT);
+        $erreurAge = $ageMin === false || $ageMax === false
+            || ($ageMin !== null && $ageMax !== null && $ageMin > $ageMax);
+        $exclus = [];
 
         if ($profilUtilisateur !== null) {
             $coeursEnvoyes = $coeurRepo->getDestinatairesLikes($profilUtilisateur->getId());
+            $exclus = array_merge([$profilUtilisateur->getId()], $coeursEnvoyes);
         }
 
         return $this->render('profils/explorer.html.twig', [
-            'profils' => $recherche !== '' ? $repo->rechercher($recherche) : $repo->findAll(),
-            'recherche' => $recherche,
+            'profils' => $erreurAge ? [] : $repo->decouvrir($exclus, $ville, $ageMin ?: null, $ageMax ?: null),
+            'ville' => $ville,
             'coeursEnvoyes' => $coeursEnvoyes,
+            'ageMin' => $ageMin === false ? '' : $ageMin,
+            'ageMax' => $ageMax === false ? '' : $ageMax,
+            'erreurAge' => $erreurAge,
+        ]);
+    }
+
+    #[Route('/choisir-profil', name: 'profil_choisir', methods: ['GET', 'POST'])]
+    public function choisirProfil(
+        Request $request,
+        ProfilRepository $repo,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        if ($request->isMethod('POST')) {
+            $profil = $repo->find((int) $request->request->get('profil_id'));
+            if (!$this->isCsrfTokenValid('profil_choisir', (string) $request->request->get('_token'))) {
+                throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+            }
+            if (!$profil || $profil->getPseudo() === null) {
+                throw $this->createNotFoundException('Profil introuvable.');
+            }
+
+            $profilActuel = $user->getProfil();
+            if ($profilActuel !== null && $profilActuel->getPseudo() === null) {
+                $profilActuel->setUser(null);
+            }
+            $profil->setUser($user);
+            $em->flush();
+
+            return $this->redirectToRoute('coeur_mes_coeurs');
+        }
+
+        return $this->render('profils/choisir.html.twig', [
+            'profils' => $repo->findBy(['user' => null], ['pseudo' => 'ASC']),
         ]);
     }
    #[Route('/view_profil', name: 'mon_profil', methods: ['GET'])]

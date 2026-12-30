@@ -36,12 +36,7 @@ class RegistrationController extends AbstractController
 
             // encode the plain password
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
-            $profil = new Profil();
-$profil->setUser($user);
 $entityManager->persist($user);
-$entityManager->persist($profil);
-$entityManager->flush();
-            $entityManager->persist($user);
             $entityManager->flush();
 
             // generate a signed url and email it to the user

@@ -29,6 +29,11 @@
 <body data-route="{{ currentRoute }}">
 
   <!-- NAV -->
+  {% for type in ['success', 'warning', 'error'] %}
+    {% for message in app.flashes(type) %}
+      <div class="flash-message flash-{{ type }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endfor %}
   <nav class="nav" id="nav">
     <div class="nav-inner">
       <a href="{{ path('home') }}" class="nav-logo"><span class="bee-icon">🐝</span> Affinity</a>
@@ -39,12 +44,15 @@
                {% if (app.user and currentRoute == 'explorer') or (not app.user and currentRoute == 'app_login') %} class="is-active" aria-current="page"{% endif %}>Explorer</a></li>
 
         {% if app.user %}
-        <li><a href="#projects" data-route="">Statistiques</a></li>
+        <li><a href="{{ path('stats_index') }}" data-route="stats_index"{% if currentRoute == 'stats_index' %} class="is-active" aria-current="page"{% endif %}>Statistiques</a></li>
         <li><a href="{{ path('coeur_mes_coeurs') }}" data-route="coeur_mes_coeurs"{% if currentRoute == 'coeur_mes_coeurs' %} class="is-active" aria-current="page"{% endif %}>Mes cœurs</a></li>
         <li><a href="{{ path('mon_profil') }}" data-route="mon_profil"{% if currentRoute == 'mon_profil' %} class="is-active" aria-current="page"{% endif %}>Profil</a></li>
           <li><a href="{{ path('app_logout') }}" class="nav-cta">Se déconnecter</a></li>
         {% else %}
           <li><a href="{{ path('app_login') }}" class="nav-cta">Se connecter</a></li>
+        {% endif %}
+        {% if app.user and app.user.profil and app.user.profil.pseudo %}
+          <li><span class="nav-profile">{{ app.user.profil.pseudo }}</span></li>
         {% endif %}
       </ul>
       <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span></button>

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Coeur;
+
 use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -29,6 +30,19 @@ class CoeurRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleColumnResult();
     }
+
+    public function lesPlusAimes(int $limite = 3): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select('d.pseudo AS pseudo, COUNT(c.id) AS nombre')
+            ->join('c.destinataire', 'd')
+            ->groupBy('d.id, d.pseudo')
+            ->orderBy('nombre', 'DESC')
+            ->setMaxResults($limite)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
     /** @return Profil[] */
     public function findMatchs(Profil $moi): array
     {
