@@ -695,9 +695,6 @@ button { cursor: pointer; border: none; font-family: inherit; }
 }
 .profil-view-link,
 .profil-heart {
-  position: absolute;
-  top: 14px;
-  z-index: 3;
   display: grid;
   place-items: center;
   width: 38px;
@@ -707,8 +704,37 @@ button { cursor: pointer; border: none; font-family: inherit; }
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-soft);
 }
-.profil-view-link { left: 14px; }
-.profil-heart { right: 14px; }
+.profil-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.profil-actions form { display: contents; }
+.profil-actions .profil-heart {
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+}
+.profil-heart.is-liked,
+.exp-card-heart.is-liked {
+  color: var(--coral);
+  background: var(--white);
+}
+.exp-card-heart {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-top: 18px;
+  padding: 0;
+  color: var(--dark);
+  background: var(--honey);
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
 .profil-view-link:hover { background: var(--honey-light); }
 .edu-card-body { padding: 20px 28px 28px; }
 .edu-card-icon {

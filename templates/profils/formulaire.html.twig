@@ -1,74 +1,87 @@
 {% extends 'base.html.twig' %}
+{% {% extends "layout.html/twig" %} %}
 {% block title %}Profil – Affinity{% endblock %}
 {% block body %}
 <section class="profil-form-section">
     <div class="container">
-        <div class="profil-form-card">
-            <div class="profil-form-heading">
-                <span class="section-label"><span class="dot"></span> Mon profil</span>
-                <h1 class="section-title">{{ titre }}</h1>
-                <p>Présentez-vous pour faire de belles rencontres sur Affinity.</p>
-            </div>
+        <form class="login form profil-form" method="post" action="{{ path(action, parametres) }}" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+            <span class="login__icon">Affinity</span>
+            <h1 class="login__title">{{ titre }}</h1>
 
             {% if erreurs|length > 0 %}
-                <div class="profil-form-errors" role="alert">
+                <div class="login__row profil-form-errors" role="alert">
                     {% for erreur in erreurs %}<p>{{ erreur }}</p>{% endfor %}
                 </div>
             {% endif %}
 
-            <form class="profil-form" method="post" action="{{ path(action, parametres) }}" enctype="multipart/form-data">
-                <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+            <div class="login__row">
+                <label class="login__label" for="profil-pseudo">Pseudo <span class="red">*</span></label>
+                <input class="login__input" id="profil-pseudo" name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}" placeholder="Votre pseudo">
+                {% if erreurs.pseudo %}
+                    <p class="login__error">{{ erreurs.pseudo }}</p>
+                {% endif %}
+            </div>
 
-                <div class="profil-form-field">
-                    <label for="profil-pseudo">Pseudo</label>
-                    <input id="profil-pseudo" name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}" placeholder="Votre pseudo">
+                <legend class="login__label">Civilité <span class="red">*</span></legend>
+                <div class="civilite-options">
+                    <label class="civilite-option">
+                        <input type="radio" name="civilite" value="monsieur" required {% if valeurs.civilite|default('') == 'monsieur' %}checked{% endif %}>
+                        <span>M.</span>
+                    </label>
+                    <label class="civilite-option">
+                        <input type="radio" name="civilite" value="madame" required {% if valeurs.civilite|default('') == 'madame' %}checked{% endif %}>
+                        <span>Mme</span>
+                    </label>
                 </div>
+                {% if erreurs.civilite %}
+                    <p class="login__error">{{ erreurs.civilite }}</p>
+                {% endif %}
 
-                <fieldset class="profil-form-field">
-                    <legend>Civilité</legend>
-                    <div class="civilite-options">
-                        <label class="civilite-option">
-                            <input type="radio" name="civilite" value="monsieur" required {% if valeurs.civilite|default('') == 'monsieur' %}checked{% endif %}>
-                            <span>M.</span>
-                        </label>
-                        <label class="civilite-option">
-                            <input type="radio" name="civilite" value="madame" required {% if valeurs.civilite|default('') == 'madame' %}checked{% endif %}>
-                            <span>Mme</span>
-                        </label>
-                    </div>
-                </fieldset>
+            <div class="login__row">
+                <label class="login__label" for="profil-email">Adresse email <span class="red">*</span></label>
+                <input class="login__input" id="profil-email" type="email" name="email" maxlength="180" required value="{{ user.email|default('') }}" placeholder="exemple@email.com">
+                {% if erreurs.email %}
+                    <p class="login__error">{{ erreurs.email }}</p>
+                {% endif %}
+            </div>
 
-                <div class="profil-form-field">
-                    <label for="profil-email">Adresse email</label>
-                    <input id="profil-email" type="email" name="email" maxlength="180" required value="{{ valeurs.email|default('') }}" placeholder="exemple@email.com">
-                </div>
+            <div class="login__row">
+                <label class="login__label" for="profil-naissance">Date de naissance <span class="red">*</span></label>
+                <input class="login__input" id="profil-naissance" type="date" name="date_naissance" required value="{{ valeurs.date_naissance|default('') }}">
+                {% if erreurs.date_naissance %}
+                    <p class="login__error">{{ erreurs.date_naissance }}</p>
+                {% endif %} 
+            </div>
 
-                <div class="profil-form-field">
-                    <label for="profil-naissance">Date de naissance</label>
-                    <input id="profil-naissance" type="date" name="date_naissance" required value="{{ valeurs.date_naissance|default('') }}">
-                </div>
+            <div class="login__row">
+                <label class="login__label" for="profil-ville">Ville <span class="red">*</span></label>
+                <input class="login__input" id="profil-ville" name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}" placeholder="Votre ville">
+                {% if erreurs.ville %}
+                    <p class="login__error">{{ erreurs.ville }}</p>
+                {% endif %}
+            </div>
 
-                <div class="profil-form-field">
-                    <label for="profil-ville">Ville</label>
-                    <input id="profil-ville" name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}" placeholder="Votre ville">
-                </div>
+            <div class="login__row">
+                <label class="login__label" for="profil-description">Description <span class="red">*</span></label>
+                <textarea class="login__input profil-form-textarea" id="profil-description" name="description" required placeholder="Parlez-nous de vous, de vos passions et de vos attentes">{{ valeurs.description|default('') }}</textarea>
+                {% if erreurs.description %}
+                    <p class="login__error">{{ erreurs.description }}</p>
+                {% endif %}
+            </div>
 
-                <div class="profil-form-field profil-form-full">
-                    <label for="profil-description">Présentation</label>
-                    <textarea id="profil-description" name="description" required placeholder="Parlez-nous de vous, de vos passions et de vos attentes">{{ valeurs.description|default('') }}</textarea>
-                </div>
+            <div class="login__row">
+                <label class="login__label" for="profil-photo">Photo <span class="red">*</span> <span>(JPEG, PNG ou WebP, 2 Mo maximum)</span></label>
+                <input class="login__input profil-form-file" id="profil-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+            </div>
 
-                <div class="profil-form-field profil-form-full">
-                    <label for="profil-photo">Photo <span>(JPEG, PNG ou WebP, 2 Mo maximum)</span></label>
-                    <input id="profil-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
-                </div>
-
-                <div class="profil-form-actions profil-form-full">
-                    <button type="submit" class="btn btn-primary">Enregistrer</button>
-                    <a href="{{ path('explorer') }}" class="btn btn-secondary">Retour à la liste</a>
-                </div>
-            </form>
-        </div>
+            <div class="login__row">
+                <button type="submit" class="login__button">Enregistrer</button>
+            </div>
+            <div class="login__row">
+                <a class="login__link" href="{{ path('explorer') }}">Retour à la liste</a>
+            </div>
+        </form>
     </div>
 </section>
 {% endblock %}

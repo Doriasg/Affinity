@@ -76,33 +76,47 @@
       </div>
      
       <div class="edu-cards">
-         {% for profil in profils %}
-        <div class="edu-card reveal">
-          <div class="edu-card-img">
-            {% if profil.photo %}
-              <img src="{{ asset('uploads/' ~ profil.photo) }}" alt="Photo de {{ profil.pseudo }}">
-            {% else %}
-              <img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">
-            {% endif %}
-              <a class="profil-view-link" href="{{ path('profil', {'id': profil.id}) }}" aria-label="Voir le profil de {{ profil.pseudo }}">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </a>
-              <span class="profil-heart" aria-label="Favori">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"></path>
-                </svg>
-              </span>
-          </div>
-          <div class="edu-card-body">
+        {% for profil in profils %}
+          <div class="edu-card reveal">
+            <div class="edu-card-img">
+              {% if profil.photo %}
+                <img src="{{ asset('uploads/' ~ profil.photo) }}" alt="Photo de {{ profil.pseudo }}">
+              {% else %}
+                <img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">
+              {% endif %}
+              
+              
+             
+            </div>
+            <div class="edu-card-body">
           
-            <h3 class="edu-card-title">{{ profil.pseudo }}</h3>
-            <p class="edu-card-place">{{ profil.ville }}</p>
-            <p class="edu-card-desc">{{ profil.description }}</p>
+              <h3 class="edu-card-title">{{ profil.pseudo }}</h3>
+              <h4> {{ profil.age }} ans</h4>
+              <p class="edu-card-place">{{ profil.ville }}</p>
+              <p class="edu-card-desc">{{ profil.description }}</p>
+              <div class="profil-actions">
+                <a class="profil-view-link" href="{{ path('profil', {'id': profil.id}) }}" aria-label="Voir le profil de {{ profil.pseudo }}" title="Voir le profil">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </a>
+                <form method="post" action="{{ path('coeur_envoyer', {id: profil.id}) }}">
+                  <input type="hidden" name="_token" value="{{ csrf_token('coeur_envoyer_' ~ profil.id) }}">
+                  <button class="profil-heart{% if profil.id in coeursEnvoyes %} is-liked{% endif %}" type="submit"
+                          aria-label="{% if profil.id in coeursEnvoyes %}Annuler le cœur envoyé à{% else %}Envoyer un cœur à{% endif %} {{ profil.pseudo }}"
+                          title="{% if profil.id in coeursEnvoyes %}Annuler le cœur{% else %}Envoyer un cœur{% endif %}">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         {% if profil.id in coeursEnvoyes %}fill="currentColor"{% else %}fill="none"{% endif %}
+                         stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"></path>
+                    </svg>
+                  </button>
+                </form>
+              </div>
+            </div>
+
           </div>
-        </div>
         {% endfor %}
       </div>
     </div>

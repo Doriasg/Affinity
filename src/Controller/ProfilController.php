@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Profil;
 use App\Repository\ProfilRepository;
+use App\Repository\CoeurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -22,13 +23,20 @@ class ProfilController extends AbstractController
     private const MAX_PHOTO_SIZE = 2 * 1024 * 1024;
 
     #[Route('/explorer', name: 'explorer', methods: ['GET'])]
-    public function index(Request $request, ProfilRepository $repo): Response
+    public function index(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
         $recherche = trim((string) $request->query->get('recherche', ''));
+        $coeursEnvoyes = [];
+        $profilUtilisateur = $this->getUser()?->getProfil();
+
+        if ($profilUtilisateur !== null) {
+            $coeursEnvoyes = $coeurRepo->getDestinatairesLikes($profilUtilisateur->getId());
+        }
 
         return $this->render('profils/explorer.html.twig', [
             'profils' => $recherche !== '' ? $repo->rechercher($recherche) : $repo->findAll(),
             'recherche' => $recherche,
+            'coeursEnvoyes' => $coeursEnvoyes,
         ]);
     }
    #[Route('/view_profil', name: 'mon_profil', methods: ['GET'])]

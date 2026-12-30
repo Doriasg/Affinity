@@ -34,7 +34,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="{{ path('home') }}">Accueil</a></li>
         <li><a href=" {% if app.user %} {{ path('explorer') }} {% else %} {{ path('app_login') }} {% endif %}">Explorer</a></li>
-        <li><a href="#projects">Messages</a></li>
+        <li><a href="#projects">Statistiques</a></li>
         <li><a href="#experience">Matchs</a></li>
         {% if app.user %}
         <li><a href="{{ path('mon_profil') }}">Profil</a></li>

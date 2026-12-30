@@ -37,14 +37,26 @@
               </span>
               <h3 class="exp-card-role">{{ profil.pseudo|default('Profil sans nom') }}</h3>
               <p class="exp-card-company">
-                {% if profil.civilite %}{{ profil.civilite }}{% endif %}
-                {% if profil.dateNaissance %} · Né(e) le {{ profil.dateNaissance|date('d/m/Y') }}{% endif %}
-              </p>
+                {% if profil.civilite == 'monsieur' %} Homme {% elseif profil.civilite == 'madame' %} Femme {% endif %}
+                    {% if profil.age %}  {{ profil.age }} ans{% endif %}
+                  </p>
               <p class="exp-card-desc">{{ profil.description|default('Ce membre n\'a pas encore ajouté de présentation.') }}</p>
               <div class="exp-tags">
                 {% if profil.email %}<span class="exp-tag">{{ profil.email }}</span>{% endif %}
                 {% if profil.dateInscription %}<span class="exp-tag">Inscrit depuis le {{ profil.dateInscription|date('d/m/Y') }}</span>{% endif %}
               </div>
+              <form method="post" action="{{ path('coeur_envoyer', {id: profil.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('coeur_envoyer_' ~ profil.id) }}">
+                <button type="submit" class="exp-card-heart{% if profil.id in coeursEnvoyes %} is-liked{% endif %}"
+                        aria-label="{% if profil.id in coeursEnvoyes %}Annuler le cœur envoyé à{% else %}Envoyer un cœur à{% endif %} {{ profil.pseudo }}"
+                        title="{% if profil.id in coeursEnvoyes %}Annuler le cœur{% else %}Envoyer un cœur{% endif %}">
+                  <svg viewBox="0 0 24 24" width="22" height="22"
+                       {% if profil.id in coeursEnvoyes %}fill="currentColor"{% else %}fill="none"{% endif %}
+                       stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"></path>
+                  </svg>
+                </button>
+              </form>
             </div>
           </article>
         {% else %}
