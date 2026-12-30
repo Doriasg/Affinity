@@ -64,3 +64,10 @@ Sortie principale de `php bin/console debug:router` :
 
 - Le test complet des interactions à deux comptes nécessite deux sessions authentifiées.
 - Le blocage empêche l'affichage dans Découvrir mais la fonctionnalité de déblocage d'un profil n'a pas été implémentée
+- Certaines vues comme formulaire.html.twig doivent etre améliorées coté design
+
+## perspectives
+
+- Désactiver un profil
+- Débloquer un profil
+- Attribuer des roles aux utilisateurs (ex: admin)

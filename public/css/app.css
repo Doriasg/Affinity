@@ -55,6 +55,15 @@ button { cursor: pointer; border: none; font-family: inherit; }
 .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
 .profil-form-section { padding: 120px 0 80px; background: var(--cream-alt); }
+.profil-form-container {
+  width: min(760px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 48px;
+  background: var(--white);
+  border: 2px solid var(--honey-glow);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-medium);
+}
 .profil-form-card {
   max-width: 760px;
   margin: 0 auto;
@@ -138,6 +147,7 @@ button { cursor: pointer; border: none; font-family: inherit; }
 
 @media (max-width: 640px) {
   .profil-form-section { padding: 100px 0 60px; }
+  .profil-form-container { width: calc(100% - 32px); padding: 28px 20px; }
   .profil-form-card { padding: 28px 20px; }
   .profil-form { grid-template-columns: 1fr; }
   .profil-form-full { grid-column: auto; }

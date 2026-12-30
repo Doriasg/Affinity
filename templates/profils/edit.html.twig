@@ -17,7 +17,7 @@
             <div class="login__row">
                 <label class="login__label" for="profil-pseudo">Pseudo <span class="red">*</span></label>
                 <input class="login__input" id="profil-pseudo" name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}" placeholder="Votre pseudo">
-                {% if erreurs.pseudo %}
+                {% if erreurs.pseudo|default %}
                     <p class="login__error">{{ erreurs.pseudo }}</p>
                 {% endif %}
             </div>
@@ -33,14 +33,14 @@
                         <span>Mme</span>
                     </label>
                 </div>
-                {% if erreurs.civilite %}
+                {% if erreurs.civilite|default %}
                     <p class="login__error">{{ erreurs.civilite }}</p>
                 {% endif %}
 
             <div class="login__row">
                 <label class="login__label" for="profil-email">Adresse email <span class="red">*</span></label>
                 <input class="login__input" id="profil-email" type="email" name="email" maxlength="180" required value="{{ user.email|default('') }}" placeholder="exemple@email.com">
-                {% if erreurs.email %}
+                {% if erreurs.email|default %}
                     <p class="login__error">{{ erreurs.email }}</p>
                 {% endif %}
             </div>
@@ -48,7 +48,7 @@
             <div class="login__row">
                 <label class="login__label" for="profil-naissance">Date de naissance <span class="red">*</span></label>
                 <input class="login__input" id="profil-naissance" type="date" name="date_naissance" required value="{{ valeurs.date_naissance|default('') }}">
-                {% if erreurs.date_naissance %}
+                {% if erreurs.date_naissance|default %}
                     <p class="login__error">{{ erreurs.date_naissance }}</p>
                 {% endif %} 
             </div>
@@ -56,7 +56,7 @@
             <div class="login__row">
                 <label class="login__label" for="profil-ville">Ville <span class="red">*</span></label>
                 <input class="login__input" id="profil-ville" name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}" placeholder="Votre ville">
-                {% if erreurs.ville %}
+                {% if erreurs.ville|default %}
                     <p class="login__error">{{ erreurs.ville }}</p>
                 {% endif %}
             </div>
@@ -64,7 +64,7 @@
             <div class="login__row">
                 <label class="login__label" for="profil-description">Description <span class="red">*</span></label>
                 <textarea class="login__input profil-form-textarea" id="profil-description" name="description" required placeholder="Parlez-nous de vous, de vos passions et de vos attentes">{{ valeurs.description|default('') }}</textarea>
-                {% if erreurs.description %}
+                {% if erreurs.description|default %}
                     <p class="login__error">{{ erreurs.description }}</p>
                 {% endif %}
             </div>
@@ -72,7 +72,7 @@
             <div class="login__row">
                 <label class="login__label" for="profil-photo">Photo <span>(JPEG, PNG ou WebP, 2 Mo maximum)</span></label>
                 <input class="login__input profil-form-file" id="profil-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
-                {% if erreurs.photo %}
+                {% if erreurs.photo|default %}
                     <p class="login__error">{{ erreurs.photo }}</p>
                 {% endif %}
             </div>
