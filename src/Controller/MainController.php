@@ -13,7 +13,7 @@ class MainController extends AbstractController
     #[Route('/', name: 'home', methods: ['GET'])]
     public function index(ProfilRepository $repo, CoeurRepository $coeurRepository): Response
     {
-        $profils = $repo->findAll();
+        $profils = $repo->findBy([], ['id' => 'DESC'], 8);
         $coeursEnvoyes = [];
         $profilUtilisateur = $this->getUser()?->getProfil();
 

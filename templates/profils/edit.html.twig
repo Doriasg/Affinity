@@ -1,5 +1,4 @@
 {% extends 'base.html.twig' %}
-{% {% extends "layout.html/twig" %} %}
 {% block title %}Profil – Affinity{% endblock %}
 {% block body %}
 <section class="profil-form-section">
@@ -73,6 +72,9 @@
             <div class="login__row">
                 <label class="login__label" for="profil-photo">Photo <span>(JPEG, PNG ou WebP, 2 Mo maximum)</span></label>
                 <input class="login__input profil-form-file" id="profil-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+                {% if erreurs.photo %}
+                    <p class="login__error">{{ erreurs.photo }}</p>
+                {% endif %}
             </div>
 
             <div class="login__row">

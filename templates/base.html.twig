@@ -25,19 +25,23 @@
    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
    {% endblock %}
 </head>
-<body>
+{% set currentRoute = app.request.attributes.get('_route') %}
+<body data-route="{{ currentRoute }}">
 
   <!-- NAV -->
   <nav class="nav" id="nav">
     <div class="nav-inner">
       <a href="{{ path('home') }}" class="nav-logo"><span class="bee-icon">🐝</span> Affinity</a>
       <ul class="nav-links" id="navLinks">
-        <li><a href="{{ path('home') }}">Accueil</a></li>
-        <li><a href=" {% if app.user %} {{ path('explorer') }} {% else %} {{ path('app_login') }} {% endif %}">Explorer</a></li>
-        <li><a href="#projects">Statistiques</a></li>
-        <li><a href="#experience">Matchs</a></li>
+        <li><a href="{{ path('home') }}" data-route="home"{% if currentRoute == 'home' %} class="is-active" aria-current="page"{% endif %}>Accueil</a></li>
+        <li><a href="{% if app.user %}{{ path('explorer') }}{% else %}{{ path('app_login') }}{% endif %}"
+               data-route="{% if app.user %}explorer{% else %}app_login{% endif %}"
+               {% if (app.user and currentRoute == 'explorer') or (not app.user and currentRoute == 'app_login') %} class="is-active" aria-current="page"{% endif %}>Explorer</a></li>
+
         {% if app.user %}
-        <li><a href="{{ path('mon_profil') }}">Profil</a></li>
+        <li><a href="#projects" data-route="">Statistiques</a></li>
+        <li><a href="{{ path('coeur_mes_coeurs') }}" data-route="coeur_mes_coeurs"{% if currentRoute == 'coeur_mes_coeurs' %} class="is-active" aria-current="page"{% endif %}>Mes cœurs</a></li>
+        <li><a href="{{ path('mon_profil') }}" data-route="mon_profil"{% if currentRoute == 'mon_profil' %} class="is-active" aria-current="page"{% endif %}>Profil</a></li>
           <li><a href="{{ path('app_logout') }}" class="nav-cta">Se déconnecter</a></li>
         {% else %}
           <li><a href="{{ path('app_login') }}" class="nav-cta">Se connecter</a></li>

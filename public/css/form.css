@@ -101,6 +101,13 @@ body {
   display: grid;
   grid-gap: 8px;
 }
+.login__error,
+.form-error-message,
+.invalid-feedback {
+  color: #b42318;
+  font-size: 0.78rem;
+  margin: 4px 0 0;
+}
 .login__label,
 .signup__label {
   font-size: 0.79rem;

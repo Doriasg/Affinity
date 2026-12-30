@@ -23,15 +23,38 @@ const observer = new IntersectionObserver((entries) => {
 document.querySelectorAll('.reveal, .reveal-scale').forEach(el => observer.observe(el));
 
 // ===== ACTIVE NAV LINK =====
-const sections = document.querySelectorAll('section[id]');
-const navLinkList = document.querySelectorAll('.nav-links a');
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(s => { if (scrollY >= s.offsetTop - 120) current = s.id; });
+const navLinkList = document.querySelectorAll('.nav-links a[data-route]');
+const currentRoute = document.body.dataset.route;
+
+function setActiveNavLink(activeLink) {
   navLinkList.forEach(link => {
-    link.style.color = ''; link.style.background = '';
-    if (link.getAttribute('href') === '#' + current && !link.classList.contains('nav-cta')) {
-      link.style.color = 'var(--dark)'; link.style.background = 'var(--honey-glow)';
-    }
+    link.classList.remove('is-active');
+    link.removeAttribute('aria-current');
   });
-});
+
+  if (activeLink) {
+    activeLink.classList.add('is-active');
+    activeLink.setAttribute('aria-current', 'page');
+  }
+}
+
+const routeLink = Array.from(navLinkList).find(link =>
+  link.dataset.route && link.dataset.route === currentRoute
+);
+setActiveNavLink(routeLink);
+
+const hashLinks = Array.from(navLinkList).filter(link => link.getAttribute('href').startsWith('#'));
+if (hashLinks.length) {
+  const sections = document.querySelectorAll('section[id]');
+
+  window.addEventListener('scroll', () => {
+    const currentSection = Array.from(sections)
+      .reverse()
+      .find(section => scrollY >= section.offsetTop - 120);
+    const hashLink = currentSection
+      ? hashLinks.find(link => link.getAttribute('href') === '#' + currentSection.id)
+      : null;
+
+    setActiveNavLink(hashLink || routeLink);
+  });
+}

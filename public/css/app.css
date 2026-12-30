@@ -265,8 +265,28 @@ button { cursor: pointer; border: none; font-family: inherit; }
   transition: all 0.3s var(--bounce);
 }
 .nav-links a:hover { color: var(--dark); background: var(--honey-glow); transform: scale(1.05); }
+.nav-links a.is-active {
+  color: var(--dark);
+  background: var(--honey-glow);
+}
 .nav-cta { background: var(--honey) !important; color: var(--dark) !important; font-weight: 700 !important; padding: 8px 20px !important; }
 .nav-cta:hover { background: var(--amber) !important; transform: scale(1.08) !important; }
+.section-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+.section-actions .nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  transition: all 0.3s var(--bounce);
+  text-decoration: none;
+}
 .nav-toggle {
   display: none; background: none; width: 44px; height: 44px;
   border-radius: 12px; align-items: center; justify-content: center; transition: background 0.2s;
@@ -331,8 +351,9 @@ button { cursor: pointer; border: none; font-family: inherit; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 16px; animation: hero-text-in 0.8s var(--ease-out) both; animation-delay: 0.65s; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display);
-  font-size: 1rem; font-weight: 700; padding: 16px 32px; border-radius: var(--radius-full);
+  font-size: 1rem; font-weight: 700; padding: 12px 32px; border-radius: var(--radius-full);
   transition: all 0.35s var(--bounce);
+  margin: 10px 0;
 }
 .btn-primary { background: var(--honey); color: var(--dark); box-shadow: 0 4px 16px rgba(255, 186, 8, 0.35); }
 .btn-primary:hover { background: var(--amber); transform: translateY(-3px) scale(1.04); box-shadow: 0 8px 28px rgba(255, 186, 8, 0.45); }

@@ -8,11 +8,6 @@
   <form class="login form" action="{{ path('app_login') }}" method="post">
     <span class="login__icon">Affinity</span>
     <h2 class="login__title">Se connecter</h2>
-    {% if error %}
-      <div class="login__row" role="alert">
-        {{ error.messageKey|trans(error.messageData, 'security') }}
-      </div>
-    {% endif %}
     <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
     <div class="login__row">
       <label class="login__label" for="lg-em">Email</label>
@@ -21,6 +16,9 @@
     <div class="login__row">
       <label class="login__label" for="lg-ps">Mot de passe</label>
       <input name="_password" id="lg-ps" class="login__input" type="password" autocomplete="current-password" required placeholder="**********"/>
+      {% if error %}
+        <p class="login__error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+      {% endif %}
     </div>
      <div class="checkbox mb-3">
                 <input type="checkbox" name="_remember_me" id="_remember_me">

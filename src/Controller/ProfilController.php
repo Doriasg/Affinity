@@ -228,9 +228,9 @@ class ProfilController extends AbstractController
         ?Profil $profilActuel = null
     ): ?\DateTimeImmutable {
         if ($valeurs['pseudo'] === '') {
-            $erreurs[] = 'Le pseudo est obligatoire.';
+            $erreurs['pseudo'] = 'Le pseudo est obligatoire.';
         } elseif (strlen($valeurs['pseudo']) > 50) {
-            $erreurs[] = 'Le pseudo ne peut pas dépasser 50 caractères.';
+            $erreurs['pseudo'] = 'Le pseudo ne peut pas dépasser 50 caractères.';
         } else {
             $profilExistant = $repo->findOneBy(['pseudo' => $valeurs['pseudo']]);
 
@@ -238,25 +238,25 @@ class ProfilController extends AbstractController
                 $profilExistant !== null
                 && $profilExistant->getId() !== $profilActuel?->getId()
             ) {
-                $erreurs[] = 'Ce pseudo est déjà utilisé.';
+                $erreurs['pseudo'] = 'Ce pseudo est déjà utilisé.';
             }
         }
 
         if (!in_array($valeurs['civilite'], self::CIVILITES, true)) {
-            $erreurs[] = 'La civilité sélectionnée n’est pas valide.';
+            $erreurs['civilite'] = 'La civilité sélectionnée n’est pas valide.';
         }
 
         if ($valeurs['email'] === '') {
-            $erreurs[] = 'L’adresse email est obligatoire.';
+            $erreurs['email'] = 'L’adresse email est obligatoire.';
         } elseif (
             filter_var($valeurs['email'], FILTER_VALIDATE_EMAIL) === false
             || strlen($valeurs['email']) > 180
         ) {
-            $erreurs[] = 'L’adresse email n’est pas valide.';
+            $erreurs['email'] = 'L’adresse email n’est pas valide.';
         }
 
         if ($valeurs['date_naissance'] === '') {
-            $erreurs[] = 'La date de naissance est obligatoire.';
+            $erreurs['date_naissance'] = 'La date de naissance est obligatoire.';
 
             return null;
         }
@@ -275,7 +275,7 @@ class ProfilController extends AbstractController
             )
             || $dateNaissance->format('Y-m-d') !== $valeurs['date_naissance']
         ) {
-            $erreurs[] = 'La date de naissance n’est pas valide.';
+            $erreurs['date_naissance'] = 'La date de naissance n’est pas valide.';
 
             return null;
         }
@@ -283,17 +283,17 @@ class ProfilController extends AbstractController
         $aujourdhui = new \DateTimeImmutable();
 
         if ($dateNaissance > $aujourdhui || $dateNaissance->diff($aujourdhui)->y < 18) {
-            $erreurs[] = 'Vous devez avoir au moins 18 ans pour créer un profil.';
+            $erreurs['date_naissance'] = 'Vous devez avoir au moins 18 ans pour créer un profil.';
         }
 
         if ($valeurs['ville'] === '') {
-            $erreurs[] = 'La ville est obligatoire.';
+            $erreurs['ville'] = 'La ville est obligatoire.';
         } elseif (strlen($valeurs['ville']) > 100) {
-            $erreurs[] = 'La ville ne peut pas dépasser 100 caractères.';
+            $erreurs['ville'] = 'La ville ne peut pas dépasser 100 caractères.';
         }
 
         if ($valeurs['description'] === '') {
-            $erreurs[] = 'La présentation est obligatoire.';
+            $erreurs['description'] = 'La présentation est obligatoire.';
         }
 
         return $dateNaissance;
@@ -309,7 +309,7 @@ class ProfilController extends AbstractController
         }
 
         if (!$photo->isValid()) {
-            $erreurs[] = 'Le téléversement de la photo a échoué.';
+            $erreurs['photo'] = 'Le téléversement de la photo a échoué.';
 
             return null;
         }
@@ -317,13 +317,13 @@ class ProfilController extends AbstractController
         $extension = self::PHOTO_EXTENSIONS[$photo->getMimeType()] ?? null;
 
         if ($extension === null) {
-            $erreurs[] = 'Format non autorisé (JPEG, PNG ou WebP).';
+            $erreurs['photo'] = 'Format non autorisé (JPEG, PNG ou WebP).';
         }
 
         $taille = $photo->getSize();
 
         if ($taille === null || $taille > self::MAX_PHOTO_SIZE) {
-            $erreurs[] = 'Image trop lourde (2 Mo maximum).';
+            $erreurs['photo'] = 'Image trop lourde (2 Mo maximum).';
         }
 
         return $extension;

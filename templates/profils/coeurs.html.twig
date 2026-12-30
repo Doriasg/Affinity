@@ -1,16 +1,112 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mes Cœurs{% endblock %}
+{% block title %}Explorer - Profils{% endblock %}
 
 {% block body %}
-    <h1>Mes Cœurs</h1>
-    <p>Voici les profils auxquels vous avez envoyé un cœur :</p>
-    <ul>
-        {% for coeur in envoyes %}
- {% include 'profil/_carte.html.twig' with {profil: coeur.destinataire} %}
- <p>Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
-{% else %}
- <p>Vous n'avez encore envoyé aucun cœur.</p>
+     <!-- EXPERIENCE — CARDS WITH IMAGES + MARQUEE -->
+  <section class="experience" id="">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label"><span class="dot"></span> Explorer</span>
+        <h2 class="section-title">Découvrez vos coeurs reçus, envoyés et vos match</h2>
+        <p class="section-desc">Faites connaissance avec les personnes qui aiment votre profil</p>
+      </div>
+      <div class="exp-grid">
+        <h2>Coeurs reçus</h2>
+        {% for coeur in coeurRec %}
+          <article class="exp-card reveal{% if loop.index0 % 3 == 1 %} reveal-delay-1{% elseif loop.index0 % 3 == 2 %} reveal-delay-2{% endif %}">
+            <div class="exp-card-img">
+              {% if coeur.emetteur.photo %}
+                <img src="{{ asset('uploads/' ~ coeur.emetteur.photo) }}" alt="Photo de {{ coeur.emetteur.pseudo }}">
+              {% else %}
+                <img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">
+              {% endif %}
+              {% if coeur.emetteur.actif %}<span class="exp-card-duration">Actif</span>{% endif %}
+            </div>
+            <div class="exp-card-body">
+              <span class="exp-card-period">
+                {% if coeur.emetteur.ville %}{{ coeur.emetteur.ville }}{% else %}Ville non renseignée{% endif %}
+              </span>
+              <h3 class="exp-card-role">{{ coeur.emetteur.pseudo|default('Profil sans nom') }}</h3>
+
+                {% if coeur.emetteur.dateInscription %}<span class="exp-tag">Inscrit depuis le {{ coeur.emetteur.dateInscription|date('d/m/Y') }}</span>{% endif %}
+              </div>
+
+            </div>
+          </article>
+        {% else %}
+          <p class="section-desc">Vous n'avez pas encore reçu de coeur.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="projects" id="">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label"><span class="dot"></span> Voir les coeurs que vous avez envoyés</span>
+        <h2 class="section-title">Coeurs envoyés.</h2>
+         </div>
+  {% for coeur in mesCoeurs %}
+        <!-- Card 2 — image right, info left (auto-reversed) -->
+        <div class="project-card reveal">
+          <div class="project-card-img">
+             {% if coeur.destinataire.photo %}
+                <img src="{{ asset('uploads/' ~ coeur.destinataire.photo) }}" alt="Photo de {{ coeur.destinataire.pseudo }}">
+              {% else %}
+                <img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">
+              {% endif %}
+              {% if coeur.destinataire.actif %}<span class="exp-card-duration">Actif</span>{% endif %}
+            
+            </div>
+          <div class="project-info">
+            <span class="project-number">{{loop.index}}</span>
+            <span class="project-tag">{{ coeur.dateEnvoi|date('d/m/Y') }}</span>
+            <h3 class="project-title">{{coeur.destinataire.pseudo}}</h3>
+            <p class="project-desc">{{coeur.destinataire.description}}</p>
+            <div class="project-stack">
+              <span class="project-stack-pill">{{coeur.destinataire.age}} ans</span>
+
+            </div>
+            <a href="#" class="project-link">Voir son profil <span class="project-link-arrow">→</span></a>
+          </div>
+        </div>
 {% endfor %}
-    </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label"><span class="dot"></span> Connexion mutuelle</span>
+        <h2 class="section-title">Mes matchs.</h2>
+        <p class="section-desc">Vos matchs sont les personnes qui vous ont envoyé un cœur et à qui vous en avez également envoyé un.</p>
+      </div>
+      <div class="exp-grid">
+        {% for match in matchs %}
+          <a href="{{ path('profil', {id: match.id}) }}" class="exp-card reveal" aria-label="Afficher le profil de {{ match.pseudo }}">
+            <div class="exp-card-img">
+              {% if match.photo %}
+                <img src="{{ asset('uploads/' ~ match.photo) }}" alt="Photo de {{ match.pseudo }}">
+              {% else %}
+                <img src="{{ asset('images/default.png') }}" alt="Photo de profil par défaut">
+              {% endif %}
+            </div>
+            <div class="exp-card-body">
+              <span class="exp-card-period">{% if match.ville %}{{ match.ville }}{% else %}Ville non renseignée{% endif %}</span>
+              <h3 class="exp-card-role">{{ match.pseudo }}</h3>
+              {% if match.age %}<span class="exp-tag">{{ match.age }} ans</span>{% endif %}
+            </div>
+          </a>
+        {% else %}
+          <p class="section-desc">Vous n'avez pas encore de match.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+
+
 {% endblock %}

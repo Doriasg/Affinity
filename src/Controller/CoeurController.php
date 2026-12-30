@@ -79,4 +79,27 @@ final class CoeurController extends AbstractController
 
         return $this->redirectToRoute('explorer');
     }
+
+#[Route('/mes_Coeurs', name: 'coeur_mes_coeurs', methods: ['GET'])]
+    public function mesCoeurs(CoeurRepository $coeurRepository): Response
+    {
+        if (!$this->getUser()) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $profil = $this->getUser()->getProfil();
+        if ($profil === null) {
+            throw $this->createAccessDeniedException('Complétez votre profil pour voir vos cœurs.');
+        }
+
+        $coeursEnv = $coeurRepository->findBy(['emetteur' => $profil], ['dateEnvoi' => 'DESC']);
+
+        $coeurRec = $coeurRepository->findBy(['destinataire' => $profil], ['dateEnvoi' => 'DESC']);
+        $matchs =  $coeurRepository->findMatchs($this->getUser()->getProfil());
+        return $this->render('profils/coeurs.html.twig', [
+            'mesCoeurs' => $coeursEnv,
+            'coeurRec' => $coeurRec,
+            'matchs'=> $matchs,
+        ]);
+    }
 }
