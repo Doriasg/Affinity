@@ -33,6 +33,7 @@ class CoeurRepository extends ServiceEntityRepository
 
     public function lesPlusAimes(int $limite = 3): array
     {
+        // Un cœur reçu compte une occurrence; le classement est limité au nombre demandé.
         return $this->createQueryBuilder('c')
             ->select('d.pseudo AS pseudo, COUNT(c.id) AS nombre')
             ->join('c.destinataire', 'd')

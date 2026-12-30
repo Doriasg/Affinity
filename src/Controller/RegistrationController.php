@@ -34,12 +34,19 @@ class RegistrationController extends AbstractController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
 
-            // encode the plain password
+            // Symfony Security fournit l'authentification; le mot de passe est hashé avant stockage.
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
-$entityManager->persist($user);
+
+            // Le compte dispose d'un seul profil vide à compléter après l'inscription.
+            $profil = new Profil();
+            $profil->setUser($user);
+            $user->setProfil($profil);
+
+            $entityManager->persist($user);
+            $entityManager->persist($profil);
             $entityManager->flush();
 
-            // generate a signed url and email it to the user
+            // Génère un lien de vérification signé envoyé au nouvel utilisateur.
             $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
                 (new TemplatedEmail())
                     ->from(new Address('assogbadoriane6@gmail.com', 'Affinity Manager'))
@@ -47,8 +54,6 @@ $entityManager->persist($user);
                     ->subject('Please Confirm your Email')
                     ->htmlTemplate('registration/confirmation_email.html.twig')
             );
-
-            // do anything else you need here, like send an email
 
             return $security->login($user, 'form_login', 'main');
         }
@@ -63,7 +68,7 @@ $entityManager->persist($user);
     {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
-        // validate email confirmation link, sets User::isVerified=true and persists
+        // Vérifie le lien signé puis marque le compte comme vérifié.
         try {
             /** @var User $user */
             $user = $this->getUser();
@@ -74,7 +79,7 @@ $entityManager->persist($user);
             return $this->redirectToRoute('app_register');
         }
 
-        // @TODO Change the redirect on success and handle or remove the flash message in your templates
+        // La vérification réussie peut ensuite être complétée par une page de confirmation dédiée.
         $this->addFlash('success', 'Your email address has been verified.');
 
         return $this->redirectToRoute('app_register');

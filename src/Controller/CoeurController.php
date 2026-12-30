@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Coeur;
 use App\Entity\Profil;
+use App\Repository\BlocageRepository;
 use App\Repository\CoeurRepository;
 use App\Repository\ProfilRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,6 +21,7 @@ final class CoeurController extends AbstractController
         int $id,
         ProfilRepository $profilRepository,
         CoeurRepository $coeurRepository,
+        BlocageRepository $blocageRepository,
         EntityManagerInterface $entityManager
     ): Response
     {
@@ -48,15 +50,21 @@ final class CoeurController extends AbstractController
             throw $this->createAccessDeniedException('Vous ne pouvez pas envoyer un coeur à votre propre profil.');
         }
 
+        if ($blocageRepository->existe($profilDestinataire, $profilEmetteur)) {
+            throw $this->createAccessDeniedException('Ce profil vous a bloqué.');
+        }
+
         $coeurExistant = $coeurRepository->findOneBy([
             'emetteur' => $profilEmetteur,
             'destinataire' => $profilDestinataire,
         ]);
 
         if ($coeurExistant) {
-            $this->addFlash('warning', 'Ce cœur a déjà été envoyé à ' . $profilDestinataire->getPseudo() . '.');
+            $entityManager->remove($coeurExistant);
+            $entityManager->flush();
+            $this->addFlash('success', 'Le cœur envoyé à ' . $profilDestinataire->getPseudo() . ' a été supprimé.');
 
-            return $this->redirectToRoute('explorer');
+            return $this->redirectToRoute('profil', ['id' => $profilDestinataire->getId()]);
         }
 
         $coeur = new Coeur();
@@ -65,7 +73,7 @@ final class CoeurController extends AbstractController
 
         $entityManager->persist($coeur);
         $entityManager->flush();
-        $this->addFlash('success', 'Vous avez envoyé un coeur à ' . $profilDestinataire->getPseudo() . ' !');
+        $this->addFlash('success', 'Vous avez envoyé un cœur à ' . $profilDestinataire->getPseudo() . ' !');
 
         $coeurInverse = $coeurRepository->findOneBy([
             'emetteur' => $profilDestinataire,
@@ -119,18 +127,23 @@ final class CoeurController extends AbstractController
         }
 
         $profil = $this->getUser()->getProfil();
-        if ($profil === null || $profil->getPseudo() === null) {
+        // Un ancien compte peut utiliser la sélection, tandis qu'un compte récent
+        // est redirigé vers la complétion de son profil automatiquement créé.
+        if ($profil === null) {
             return $this->redirectToRoute('profil_choisir');
+        }
+        if ($profil->getPseudo() === null) {
+            return $this->redirectToRoute('profil_nouveau');
         }
 
         $coeursEnv = $coeurRepository->findBy(['emetteur' => $profil], ['dateEnvoi' => 'DESC']);
 
         $coeurRec = $coeurRepository->findBy(['destinataire' => $profil], ['dateEnvoi' => 'DESC']);
-        $matchs =  $coeurRepository->findMatchs($this->getUser()->getProfil());
+        $matchs = $coeurRepository->findMatchs($profil);
         return $this->render('profils/coeurs.html.twig', [
             'mesCoeurs' => $coeursEnv,
             'coeurRec' => $coeurRec,
-            'matchs'=> $matchs,
+            'matchs' => $matchs,
         ]);
     }
 }

@@ -16,13 +16,32 @@
         <div class="about-text reveal reveal-delay-1">
           <span class="section-label"><span class="dot"></span>Profil</span>
           <h2 class="section-title">{{ profil.pseudo }}</h2>
-            <p>{{ profil.description }}</p>
-          <div class="about-stats">
-            <div class="stat-item"><span class="stat-number">50+</span><span class="stat-label">Rencontres par jour</span></div>
-            <div class="stat-item"><span class="stat-number">4</span><span class="stat-label">Intérêts en commun</span></div>
-            <div class="stat-item"><span class="stat-number">35+</span><span class="stat-label">Profils compatibles</span></div>
-          </div>
-        </div>
+          <h3>{{ profil.age }} ans</h3>
+          <p><strong>Civilité :</strong> {{ profil.civilite|lower|capitalize|default('Non renseignée') }}</p>
+          <p><strong>Email :</strong> {{ profil.email|default('Non renseigné') }}</p>
+
+          <p><strong>Ville :</strong> {{ profil.ville|default('Non renseignée') }}</p>
+          <p><strong>Date d'inscription :</strong>
+            {% if profil.dateInscription %}{{ profil.dateInscription|date('d/m/Y') }}{% else %}Non renseignée{% endif %}
+          </p>
+
+          <p><strong>Statut :</strong> {% if profil.actif %}Actif{% else %}Inactif{% endif %}</p>
+          <p><strong>Description :</strong> {{ profil.description|default('Aucune description.') }}</p>
+          {% if app.user and app.user.profil and app.user.profil.id != profil.id %}
+            <div class="profil-actions">
+              <form method="post" action="{{ path('coeur_envoyer', {id: profil.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('coeur_envoyer_' ~ profil.id) }}">
+                <button type="submit" class="btn {% if coeurEnvoye %}btn-secondary{% else %}btn-primary{% endif %}">
+                  {% if coeurEnvoye %}Supprimer le cœur{% else %}Envoyer un cœur{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{{ path('profil_bloquer', {id: profil.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('profil_bloquer_' ~ profil.id) }}">
+                <button type="submit" class="btn btn-secondary">Bloquer ce profil</button>
+              </form>
+            </div>
+          {% endif %}
+          
       </div>
     </div>
   </section>

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Profil;
+use App\Repository\BlocageRepository;
 use App\Repository\ProfilRepository;
 use App\Repository\CoeurRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -23,8 +24,12 @@ class ProfilController extends AbstractController
     private const MAX_PHOTO_SIZE = 2 * 1024 * 1024;
 
     #[Route('/explorer', name: 'explorer', methods: ['GET'])]
-    public function index(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
-    {
+    public function index(
+        Request $request,
+        ProfilRepository $repo,
+        CoeurRepository $coeurRepo,
+        BlocageRepository $blocageRepo
+    ): Response {
         $ville = trim((string) $request->query->get('ville', ''));
         $coeursEnvoyes = [];
         $profilUtilisateur = $this->getUser()?->getProfil();
@@ -38,7 +43,13 @@ class ProfilController extends AbstractController
 
         if ($profilUtilisateur !== null) {
             $coeursEnvoyes = $coeurRepo->getDestinatairesLikes($profilUtilisateur->getId());
-            $exclus = array_merge([$profilUtilisateur->getId()], $coeursEnvoyes);
+            // Découvrir exclut soi-même, les personnes déjà likées et les deux sens du blocage.
+            $exclus = array_merge(
+                [$profilUtilisateur->getId()],
+                $coeursEnvoyes,
+                $blocageRepo->idsVisiblesPour($profilUtilisateur),
+                $blocageRepo->idsQuiOntBloque($profilUtilisateur)
+            );
         }
 
         return $this->render('profils/explorer.html.twig', [
@@ -85,18 +96,30 @@ class ProfilController extends AbstractController
             'profils' => $repo->findBy(['user' => null], ['pseudo' => 'ASC']),
         ]);
     }
-   #[Route('/view_profil', name: 'mon_profil', methods: ['GET'])]
+    #[Route('/view_profil', name: 'mon_profil', methods: ['GET'])]
     public function ownProfil(ProfilRepository $repo): Response
     {
         $user = $this->getUser();
+        if (!$user || $user->getProfil() === null) {
+            return $this->redirectToRoute('app_login');
+        }
+
         $profil = $user->getProfil();
+        if ($profil->getPseudo() === null) {
+            return $this->redirectToRoute('profil_nouveau');
+        }
+
         return $this->render('profils/user.html.twig', [
             'profil' => $profil,
         ]);
     }
 
     #[Route('/profils/{id<\d+>}', name: 'profil', methods: ['GET'])]
-    public function viewProfil(ProfilRepository $repo, int $id): Response
+    public function viewProfil(
+        ProfilRepository $repo,
+        CoeurRepository $coeurRepo,
+        int $id
+    ): Response
     {
         $profil = $repo->find($id);
 
@@ -104,9 +127,61 @@ class ProfilController extends AbstractController
             throw $this->createNotFoundException('Profil non trouvé');
         }
 
+        $coeurEnvoye = false;
+        $profilCourant = $this->getUser()?->getProfil();
+        if ($profilCourant !== null) {
+            $coeurEnvoye = $coeurRepo->findOneBy([
+                'emetteur' => $profilCourant,
+                'destinataire' => $profil,
+            ]) !== null;
+        }
+
         return $this->render('profils/profil.html.twig', [
             'profil' => $profil,
+            'coeurEnvoye' => $coeurEnvoye,
         ]);
+    }
+
+    #[Route('/profils/{id<\d+>}/bloquer', name: 'profil_bloquer', methods: ['POST'])]
+    public function bloquer(
+        Request $request,
+        int $id,
+        ProfilRepository $repo,
+        BlocageRepository $blocageRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        $profil = $repo->find($id);
+
+        if (!$user || !$user->getProfil()) {
+            throw $this->createAccessDeniedException('Vous devez avoir un profil.');
+        }
+        if (!$profil) {
+            throw $this->createNotFoundException('Profil introuvable.');
+        }
+        if (!$this->isCsrfTokenValid('profil_bloquer_' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $bloquant = $user->getProfil();
+        if ($bloquant === $profil) {
+            throw $this->createAccessDeniedException('Vous ne pouvez pas bloquer votre propre profil.');
+        }
+        if ($blocageRepo->existe($bloquant, $profil)) {
+            $this->addFlash('warning', 'Ce profil est déjà bloqué.');
+
+            return $this->redirectToRoute('explorer');
+        }
+
+        $blocage = new \App\Entity\Blocage();
+        $blocage->setBloquant($bloquant);
+        $blocage->setBloque($profil);
+        $em->persist($blocage);
+        $em->flush();
+
+        $this->addFlash('success', 'Le profil a été bloqué.');
+
+        return $this->redirectToRoute('explorer');
     }
 
     #[Route('/nouveau', name: 'profil_nouveau', methods: ['GET', 'POST'])]
@@ -115,14 +190,21 @@ class ProfilController extends AbstractController
         ProfilRepository $repo,
         EntityManagerInterface $em
     ): Response {
+        // Un nouveau compte possède déjà un Profil associé, mais ses données restent à compléter.
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
         $erreurs = [];
+        $profil = $user->getProfil();
         $valeurs = [
-            'pseudo' => '',
-            'civilite' => '',
-            'email' => '',
-            'date_naissance' => '',
-            'ville' => '',
-            'description' => '',
+            'pseudo' => $profil?->getPseudo() ?? '',
+            'civilite' => $this->normalizeCivilite($profil?->getCivilite()),
+            'email' => $user->getEmail() ?? '',
+            'date_naissance' => $profil?->getDateNaissance()?->format('Y-m-d') ?? '',
+            'ville' => $profil?->getVille() ?? '',
+            'description' => $profil?->getDescription() ?? '',
         ];
 
         if ($request->isMethod('POST')) {
@@ -142,7 +224,11 @@ class ProfilController extends AbstractController
             $extensionPhoto = $this->validatePhoto($photo, $erreurs);
 
             if ($erreurs === [] && $dateNaissance !== null) {
-                $profil = new Profil();
+                if ($profil === null) {
+                    $profil = new Profil();
+                    $profil->setUser($user);
+                }
+
                 $profil->setPseudo($valeurs['pseudo']);
                 $profil->setCivilite($valeurs['civilite']);
                 $profil->setEmail($valeurs['email']);
@@ -154,15 +240,17 @@ class ProfilController extends AbstractController
                     $profil->setPhoto($this->storePhoto($photo, $extensionPhoto));
                 }
 
-                $em->persist($profil);
+                if (!$em->contains($profil)) {
+                    $em->persist($profil);
+                }
                 $em->flush();
 
-                return $this->redirectToRoute('index');
+                return $this->redirectToRoute('mon_profil');
             }
         }
 
         return $this->render('profils/formulaire.html.twig', [
-            'titre' => 'Créer un nouveau profil',
+            'titre' => 'Compléter votre profil',
             'valeurs' => $valeurs,
             'action' => 'profil_nouveau',
             'erreurs' => $erreurs,

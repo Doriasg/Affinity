@@ -53,7 +53,7 @@ private ?User $user = null;
 
 public function getUser(): ?User { return $this->user; }
 public function setUser(?User $user): self { $this->user = $user; return $this; }
-    //Constructeur pour initialiser les propriétés
+    // Initialise les valeurs propres à un nouveau profil.
     public function __construct()
     {
      $this->date_inscription = new \DateTimeImmutable();
@@ -61,7 +61,7 @@ public function setUser(?User $user): self { $this->user = $user; return $this; 
      $this->coeurs = new ArrayCollection();
 }
 
-     // getters et setters 
+    // Getters et setters du profil.
     public function getId(): ?int
     {
         return $this->id;

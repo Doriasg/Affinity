@@ -10,6 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MainController extends AbstractController
 {
+    /*Cette route est appelée à l'ouverture du projet*/
     #[Route('/', name: 'home', methods: ['GET'])]
     public function index(ProfilRepository $repo, CoeurRepository $coeurRepository): Response
     {

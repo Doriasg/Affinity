@@ -3,9 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\Profil;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Doctrine\DBAL\Types\Types;
+
 /**
  * @extends ServiceEntityRepository<Profil>
  */
@@ -38,38 +39,46 @@ class ProfilRepository extends ServiceEntityRepository
             ->getArrayResult();
     }
 
-    /** @return Profil[] */
-public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
-{
- $aujourdhui = new \DateTimeImmutable('today');
- $qb = $this->createQueryBuilder('p')
- ->andWhere('p.actif = :actif')
- ->setParameter('actif', true)
- ->orderBy('p.date_inscription', 'DESC');
- if ($exclus !== []) {
-     $qb->andWhere('p.id NOT IN (:exclus)')
-         ->setParameter('exclus', $exclus);
- }
- if ($ville !== '') {
-     $qb->andWhere('LOWER(p.ville) LIKE LOWER(:ville)')
-         ->setParameter('ville', '%' . $ville . '%');
- }
- if ($ageMin !== null) {
- // âge >= ageMin <=> né au plus tard il y a ageMin ans
- $qb->andWhere('p.date_naissance <= :neAvant')
- ->setParameter('neAvant', $aujourdhui->modify("-{$ageMin} years"),
- Types::DATE_IMMUTABLE);
- }
- if ($ageMax !== null) {
-     $qb->andWhere('p.date_naissance > :neApres')
-         ->setParameter(
-             'neApres',
-             $aujourdhui->modify("-" . ($ageMax + 1) . " years"),
-             Types::DATE_IMMUTABLE
-         );
- }
- return $qb->getQuery()->getResult();
-}
+    /**
+     * @param int[] $exclus
+     *
+     * @return Profil[]
+     */
+    public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
+    {
+        $aujourdhui = new \DateTimeImmutable('today');
+        $qb = $this->createQueryBuilder('p')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->orderBy('p.date_inscription', 'DESC');
+
+        if ($exclus !== []) {
+            $qb->andWhere('p.id NOT IN (:exclus)')
+                ->setParameter('exclus', $exclus);
+        }
+        if ($ville !== '') {
+            $qb->andWhere('LOWER(p.ville) LIKE LOWER(:ville)')
+                ->setParameter('ville', '%' . $ville . '%');
+        }
+        if ($ageMin !== null) {
+            $qb->andWhere('p.date_naissance <= :neAvant')
+                ->setParameter(
+                    'neAvant',
+                    $aujourdhui->modify("-{$ageMin} years"),
+                    Types::DATE_IMMUTABLE
+                );
+        }
+        if ($ageMax !== null) {
+            $qb->andWhere('p.date_naissance > :neApres')
+                ->setParameter(
+                    'neApres',
+                    $aujourdhui->modify("-" . ($ageMax + 1) . " years"),
+                    Types::DATE_IMMUTABLE
+                );
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 
 
     //    /**
